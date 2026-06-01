@@ -1,0 +1,107 @@
+<div class="settings">
+  <div class="settings__header animate-fade-in">
+    <h2 class="settings__title">Ajustes</h2>
+    <p class="settings__subtitle">Configura tus preferencias del dashboard</p>
+  </div>
+
+  <div class="settings__grid">
+    <!-- Profile Card -->
+    <app-card variant="gradient" padding="lg" [hoverable]="false">
+      <div class="profile animate-fade-in-up">
+        <div class="profile__avatar">
+          {{ auth.userInitials() }}
+        </div>
+        <div class="profile__info">
+          <h3 class="profile__name">{{ auth.userName() }}</h3>
+          <p class="profile__email">{{ auth.user()?.email }}</p>
+          <span class="profile__role-badge">{{ auth.userRole() }}</span>
+        </div>
+      </div>
+    </app-card>
+
+    <!-- Notifications -->
+    <app-card variant="default" padding="md" [hoverable]="false">
+      <div class="settings-section animate-fade-in-up">
+        <h3 class="settings-section__title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          Notificaciones
+        </h3>
+
+        <div class="toggle-row">
+          <div>
+            <span class="toggle-row__label">Notificaciones push</span>
+            <span class="toggle-row__desc">Recibe alertas en tu navegador</span>
+          </div>
+          <button class="toggle" [class.active]="notifications()" (click)="toggleNotifications()">
+            <span class="toggle__thumb"></span>
+          </button>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <span class="toggle-row__label">Alertas de precio</span>
+            <span class="toggle-row__desc">Notificar cambios mayores al 5%</span>
+          </div>
+          <button class="toggle" [class.active]="priceAlerts()" (click)="togglePriceAlerts()">
+            <span class="toggle__thumb"></span>
+          </button>
+        </div>
+      </div>
+    </app-card>
+
+    <!-- Preferences -->
+    <app-card variant="default" padding="md" [hoverable]="false">
+      <div class="settings-section animate-fade-in-up">
+        <h3 class="settings-section__title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+            <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+            <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+          </svg>
+          Preferencias
+        </h3>
+
+        <div class="select-row">
+          <div>
+            <span class="toggle-row__label">Moneda</span>
+            <span class="toggle-row__desc">Divisa de referencia</span>
+          </div>
+          <select class="select-input" [value]="currency()" (change)="setCurrency($event)">
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+          </select>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <span class="toggle-row__label">Auto-actualización</span>
+            <span class="toggle-row__desc">Actualizar datos automáticamente</span>
+          </div>
+          <button class="toggle" [class.active]="autoRefresh()" (click)="toggleAutoRefresh()">
+            <span class="toggle__thumb"></span>
+          </button>
+        </div>
+
+        @if (autoRefresh()) {
+          <div class="select-row">
+            <div>
+              <span class="toggle-row__label">Intervalo</span>
+              <span class="toggle-row__desc">Frecuencia de actualización</span>
+            </div>
+            <select class="select-input" [value]="refreshInterval()" (change)="setRefreshInterval($event)">
+              <option value="10">10 segundos</option>
+              <option value="30">30 segundos</option>
+              <option value="60">1 minuto</option>
+              <option value="300">5 minutos</option>
+            </select>
+          </div>
+        }
+      </div>
+    </app-card>
+  </div>
+</div>

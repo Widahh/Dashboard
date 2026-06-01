@@ -1,0 +1,132 @@
+<div class="transactions">
+  <!-- Header -->
+  <div class="transactions__header animate-fade-in">
+    <div>
+      <h2 class="transactions__title">Mercados</h2>
+      <p class="transactions__subtitle">Lista completa de activos con búsqueda y ordenación</p>
+    </div>
+    <div class="transactions__stats">
+      <span class="transactions__stat-badge">
+        {{ totalResults() }} activos
+      </span>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="transactions__search animate-fade-in">
+    <div class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input
+        type="text"
+        placeholder="Buscar por nombre o símbolo..."
+        [value]="searchTerm()"
+        (input)="onSearch($event)"
+        id="market-search" />
+    </div>
+  </div>
+
+  <!-- Table -->
+  @if (crypto.isLoading()) {
+    <div class="transactions__loading">
+      <app-spinner size="lg" />
+    </div>
+  } @else {
+    <app-card variant="default" padding="sm" [hoverable]="false">
+      <div class="table-wrapper">
+        <table class="market-table">
+          <thead>
+            <tr>
+              <th class="sortable" (click)="toggleSort('market_cap_rank')">
+                #
+                @if (sortField() === 'market_cap_rank') {
+                  <span class="sort-icon">{{ sortDirection() === 'asc' ? '↑' : '↓' }}</span>
+                }
+              </th>
+              <th class="sortable" (click)="toggleSort('name')">
+                Nombre
+                @if (sortField() === 'name') {
+                  <span class="sort-icon">{{ sortDirection() === 'asc' ? '↑' : '↓' }}</span>
+                }
+              </th>
+              <th class="text-right sortable" (click)="toggleSort('current_price')">
+                Precio
+                @if (sortField() === 'current_price') {
+                  <span class="sort-icon">{{ sortDirection() === 'asc' ? '↑' : '↓' }}</span>
+                }
+              </th>
+              <th class="text-right sortable" (click)="toggleSort('price_change_percentage_24h')">
+                24h %
+                @if (sortField() === 'price_change_percentage_24h') {
+                  <span class="sort-icon">{{ sortDirection() === 'asc' ? '↑' : '↓' }}</span>
+                }
+              </th>
+              <th class="text-right sortable hide-mobile" (click)="toggleSort('market_cap')">
+                Cap. Mercado
+                @if (sortField() === 'market_cap') {
+                  <span class="sort-icon">{{ sortDirection() === 'asc' ? '↑' : '↓' }}</span>
+                }
+              </th>
+              <th class="text-right sortable hide-mobile" (click)="toggleSort('total_volume')">
+                Volumen 24h
+                @if (sortField() === 'total_volume') {
+                  <span class="sort-icon">{{ sortDirection() === 'asc' ? '↑' : '↓' }}</span>
+                }
+              </th>
+              <th class="text-right hide-mobile">Supply</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (asset of filteredAssets(); track asset.id) {
+              <tr class="market-table__row">
+                <td class="market-table__rank">{{ asset.market_cap_rank }}</td>
+                <td>
+                  <div class="market-table__name">
+                    <img [src]="asset.image" [alt]="asset.name" class="market-table__icon" width="24" height="24" />
+                    <span class="market-table__symbol">{{ asset.symbol | uppercase }}</span>
+                    <span class="market-table__fullname">{{ asset.name }}</span>
+                  </div>
+                </td>
+                <td class="text-right font-mono">
+                  {{ asset.current_price | currency:'USD':'symbol':'1.2-6' }}
+                </td>
+                <td class="text-right">
+                  <span
+                    class="change-pill"
+                    [class.positive]="asset.price_change_percentage_24h >= 0"
+                    [class.negative]="asset.price_change_percentage_24h < 0">
+                    {{ asset.price_change_percentage_24h >= 0 ? '+' : '' }}{{ asset.price_change_percentage_24h | number:'1.2-2' }}%
+                  </span>
+                </td>
+                <td class="text-right font-mono hide-mobile">
+                  {{ formatLargeNumber(asset.market_cap) }}
+                </td>
+                <td class="text-right font-mono hide-mobile">
+                  {{ formatLargeNumber(asset.total_volume) }}
+                </td>
+                <td class="text-right font-mono hide-mobile">
+                  @if (asset.max_supply) {
+                    <div class="supply-bar">
+                      <div class="supply-bar__fill" [style.width.%]="(asset.circulating_supply / asset.max_supply) * 100"></div>
+                    </div>
+                    <span class="supply-text">{{ (asset.circulating_supply / asset.max_supply * 100) | number:'1.0-0' }}%</span>
+                  } @else {
+                    <span class="text-muted">∞</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty-state">
+                  <p>No se encontraron activos para "{{ searchTerm() }}"</p>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </app-card>
+  }
+</div>

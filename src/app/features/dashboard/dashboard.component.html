@@ -1,0 +1,161 @@
+<div class="dashboard">
+  <!-- Loading State -->
+  @if (crypto.isLoading()) {
+    <div class="dashboard__loading">
+      <app-spinner size="lg" />
+    </div>
+  } @else if (crypto.error()) {
+    <div class="dashboard__error">
+      <p>⚠️ Error al cargar datos. Verifica tu conexión.</p>
+      <button class="retry-btn" (click)="crypto.reload()">Reintentar</button>
+    </div>
+  } @else {
+    <!-- KPI Cards -->
+    <section class="dashboard__kpis animate-fade-in-up">
+      @for (kpi of kpis(); track kpi.label) {
+        <app-card variant="gradient" padding="md">
+          <div class="kpi">
+            <div class="kpi__header">
+              <span class="kpi__icon">
+                @switch (kpi.icon) {
+                  @case ('mcap') {
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"/>
+                      <path d="M12 6v12M15 9.5c0-1.38-1.34-2.5-3-2.5s-3 1.12-3 2.5S10.34 12 12 12s3 1.12 3 2.5-1.34 2.5-3 2.5"/>
+                    </svg>
+                  }
+                  @case ('volume') {
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 3v18h18"/>
+                      <path d="M7 16l4-8 4 4 4-8"/>
+                    </svg>
+                  }
+                  @case ('btc') {
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M11.767 19.089c4.924.868 6.14-6.025 1.216-6.894m-1.216 6.894L5.86 18.047m5.908 1.042-.347 1.97m1.563-8.864c4.924.869 6.14-6.025 1.215-6.893m-1.215 6.893-3.94-.694m5.155-6.2L8.29 4.26m5.908 1.042.348-1.97M7.48 20.364l3.126-17.727"/>
+                    </svg>
+                  }
+                  @case ('gainer') {
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+                      <polyline points="16 7 22 7 22 13"/>
+                    </svg>
+                  }
+                }
+              </span>
+              <span class="kpi__label">{{ kpi.label }}</span>
+            </div>
+
+            <div class="kpi__value">
+              @if (kpi.format === 'currency') {
+                {{ formatLargeNumber(kpi.value) }}
+              } @else {
+                {{ kpi.value | number:'1.2-2' }}%
+              }
+            </div>
+
+            <div class="kpi__footer">
+              @if (kpi.trend !== null) {
+                <span class="kpi__trend" [class.positive]="kpi.trend >= 0" [class.negative]="kpi.trend < 0">
+                  @if (kpi.trend >= 0) {
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+                  } @else {
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                  }
+                  {{ kpi.trend >= 0 ? '+' : '' }}{{ kpi.trend | number:'1.2-2' }}%
+                </span>
+              }
+              @if (kpi.subtitle) {
+                <span class="kpi__subtitle">{{ kpi.subtitle }}</span>
+              }
+            </div>
+          </div>
+        </app-card>
+      }
+    </section>
+
+    <!-- Chart Section -->
+    <section class="dashboard__chart animate-fade-in-up">
+      <app-card variant="default" padding="md" [hoverable]="false">
+        <div class="chart-header">
+          <div>
+            <h2 class="chart-header__title">Precio {{ selectedAssetName() }}</h2>
+            <p class="chart-header__subtitle">Últimas 24 horas</p>
+          </div>
+          @if (crypto.historyLoading()) {
+            <app-spinner size="sm" />
+          }
+        </div>
+        <div class="chart-container">
+          <canvas #priceChart></canvas>
+        </div>
+      </app-card>
+    </section>
+
+    <!-- Top Assets Table -->
+    <section class="dashboard__table animate-fade-in-up">
+      <app-card variant="default" padding="sm" [hoverable]="false">
+        <div class="table-header">
+          <h2 class="table-header__title">Top Activos</h2>
+          <button class="table-header__refresh" (click)="crypto.reload()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"/>
+              <polyline points="1 20 1 14 7 14"/>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+            Actualizar
+          </button>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="assets-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nombre</th>
+                <th class="text-right">Precio</th>
+                <th class="text-right">24h %</th>
+                <th class="text-right hide-mobile">Cap. Mercado</th>
+                <th class="text-right hide-mobile">Volumen 24h</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (asset of topAssets(); track asset.id) {
+                <tr
+                  class="assets-table__row"
+                  [class.selected]="crypto.selectedAssetId() === asset.id"
+                  (click)="onAssetClick(asset.id)">
+                  <td class="assets-table__rank">{{ asset.market_cap_rank }}</td>
+                  <td class="assets-table__name">
+                    <div class="assets-table__name-group">
+                      <img [src]="asset.image" [alt]="asset.name" class="assets-table__icon" width="24" height="24" />
+                      <span class="assets-table__symbol">{{ asset.symbol | uppercase }}</span>
+                      <span class="assets-table__fullname">{{ asset.name }}</span>
+                    </div>
+                  </td>
+                  <td class="text-right font-mono">
+                    {{ asset.current_price | currency:'USD':'symbol':'1.2-2' }}
+                  </td>
+                  <td class="text-right">
+                    <span
+                      class="change-badge"
+                      [class.positive]="asset.price_change_percentage_24h >= 0"
+                      [class.negative]="asset.price_change_percentage_24h < 0">
+                      {{ asset.price_change_percentage_24h >= 0 ? '+' : '' }}{{ asset.price_change_percentage_24h | number:'1.2-2' }}%
+                    </span>
+                  </td>
+                  <td class="text-right font-mono hide-mobile">
+                    {{ formatLargeNumber(asset.market_cap) }}
+                  </td>
+                  <td class="text-right font-mono hide-mobile">
+                    {{ formatLargeNumber(asset.total_volume) }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </app-card>
+    </section>
+  }
+</div>

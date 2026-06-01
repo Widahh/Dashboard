@@ -1,0 +1,7 @@
+<button
+  class="btn"
+  [class]="'btn btn--' + variant() + ' btn--' + size()"
+  [class.btn--full]="fullWidth()"
+  [disabled]="disabled()">
+  <ng-content />
+</button>
